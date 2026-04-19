@@ -5,7 +5,7 @@ use std::io::{Read, SeekFrom, Seek};
 
 fn main() {
     // Env/Seting variables
-    const BUFFER_SIZE: usize = 7;
+    const BUFFER_SIZE: usize = 256;
 
     let mut file: File = File::open("./data-files/test.csv").expect("File does not exist");
 
@@ -52,8 +52,11 @@ fn main() {
                             prevContents = String::new();
                             startIndex = i+1;
                         }
+                        // the string is only ','
+                        if startIndex >= contents.len() { break 'processContents; }
                     }
                 }
+
 
                 let mut tempDataTypes: Vec<String> = contents[startIndex..]
                                                         .split(',')
@@ -77,7 +80,10 @@ fn main() {
                 println!("{contents} Some");
                 
                 if i == 0 {
-                    if !prevContents.is_empty() { dataTypes.push(prevContents); prevContents = String::new(); }
+                    if !prevContents.is_empty() {
+                        dataTypes.push(prevContents);
+                        prevContents = String::new();
+                    }
                     unreadBytes = (bytesRead - i) as i64;
                     break;
                 }
@@ -104,9 +110,11 @@ fn main() {
                             prevContents = String::new();
                             startIndex = i+1;
                         }
+                        // the string is only ','
+                        if startIndex >= contents.len() { break; }
                     }
-                } 
-                
+                }
+
                 let mut tempDataTypes: Vec<String> = contents[startIndex..i]
                                                         .split(',')
                                                         .map(String::from)
@@ -119,13 +127,19 @@ fn main() {
                 dataTypes.append(&mut tempDataTypes);
 
                 println!("{:?}", dataTypes);
+
+                // contents are read now stop reading
+                unreadBytes = (bytesRead - i) as i64;
+                break;
             }
         }
         bytesRead = file.read(&mut bytes).expect("File read failed");
         if bytesRead == 0 {
             println!("file does not have any data");
+            return;
         }
     }
 
-    println!("{:?}", dataTypes);
+    let i: usize = (contents.len() - unreadBytes as usize) + 1 as usize;
+    println!("{:?}", &contents[i..]);
 }

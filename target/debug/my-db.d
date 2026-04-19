@@ -1,1 +1,1 @@
-/home/sg/Desktop/my-db/target/debug/my-db: /home/sg/Desktop/my-db/src/main.rs
+/home/sg/Desktop/Custom-DB/target/debug/my-db: /home/sg/Desktop/Custom-DB/src/main.rs
